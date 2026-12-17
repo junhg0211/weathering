@@ -57,7 +57,20 @@
     dragging = false;
     void weather(event.dataTransfer?.files[0]);
   }
+
+  function paste(event) {
+    const image = Array.from(event.clipboardData?.items ?? []).find(
+      (item) => item.kind === 'file' && item.type.startsWith('image/')
+    );
+    const file = image?.getAsFile();
+    if (!file) return;
+
+    event.preventDefault();
+    void weather(file);
+  }
 </script>
+
+<svelte:window onpaste={paste} />
 
 <svelte:head>
   <title>풍파</title>
@@ -76,7 +89,7 @@
     >
       <input type="file" accept="image/*" disabled={busy} onchange={select} />
       <span aria-hidden="true">↑</span>
-      <span aria-live="polite">{busy ? '변환 중…' : '이미지 놓기 또는 선택'}</span>
+      <span aria-live="polite">{busy ? '변환 중…' : '이미지 선택 · 드롭 · 붙여넣기'}</span>
     </label>
     {#if error}<p role="alert">{error}</p>{/if}
   </div>
